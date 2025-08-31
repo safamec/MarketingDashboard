@@ -1,0 +1,15 @@
+body[dir="rtl"] {
+    text-align: right;
+}
+
+body[dir="rtl"] .list-group-item {
+    text-align: right;
+}
+
+body[dir="rtl"] .navbar .form-select {
+    text-align: right;
+}
+
+.card h5 {
+    margin-bottom: 1rem;
+}

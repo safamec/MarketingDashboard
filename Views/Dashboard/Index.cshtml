@@ -1,0 +1,116 @@
+@model MarketingDashboard.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var isArabic = System.Threading.Thread.CurrentThread.CurrentCulture.TwoLetterISOLanguageName == "ar";
+}
+
+<div class="row mb-4">
+    <!-- Total Cards -->
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <h5>@(isArabic ? "إجمالي الحملات" : "Total Campaigns")</h5>
+            <h3>@Model.TotalCampaigns</h3>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <h5>@(isArabic ? "إجمالي المستخدمين" : "Total Users")</h5>
+            <h3>@Model.TotalUsers</h3>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <h5>@(isArabic ? "إجمالي النقرات" : "Total Clicks")</h5>
+            <h3>@Model.TotalClicks</h3>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card p-3">
+            <h5>@(isArabic ? "إجمالي التحويلات" : "Total Conversions")</h5>
+            <h3>@Model.TotalConversions</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Filter dropdown -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <select id="campaignFilter" class="form-select">
+            <option value="">@(isArabic ? "كل الحملات" : "All Campaigns")</option>
+            @for (int i = 0; i < Model.CampaignNames.Count; i++)
+            {
+                <option value="@i">@Model.CampaignNames[i]</option>
+            }
+        </select>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card p-3">
+            <h5>@(isArabic ? "الانطباعات" : "Impressions")</h5>
+            <canvas id="impressionsChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card p-3">
+            <h5>@(isArabic ? "النقرات" : "Clicks")</h5>
+            <canvas id="clicksChart"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const campaignNames = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CampaignNames));
+        const impressions = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Impressions));
+        const clicks = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Clicks));
+
+        const impressionsChart = new Chart(document.getElementById('impressionsChart'), {
+            type: 'bar',
+            data: {
+                labels: campaignNames,
+                datasets: [{
+                    label: 'Impressions',
+                    data: impressions,
+                    backgroundColor: 'rgba(54, 162, 235, 0.7)'
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        const clicksChart = new Chart(document.getElementById('clicksChart'), {
+            type: 'bar',
+            data: {
+                labels: campaignNames,
+                datasets: [{
+                    label: 'Clicks',
+                    data: clicks,
+                    backgroundColor: 'rgba(255, 99, 132, 0.7)'
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Filter dropdown
+        const filter = document.getElementById('campaignFilter');
+        filter.addEventListener('change', function() {
+            const index = this.value;
+            if (index === "") {
+                impressionsChart.data.datasets[0].data = impressions;
+                impressionsChart.data.labels = campaignNames;
+                clicksChart.data.datasets[0].data = clicks;
+                clicksChart.data.labels = campaignNames;
+            } else {
+                impressionsChart.data.datasets[0].data = [impressions[index]];
+                impressionsChart.data.labels = [campaignNames[index]];
+                clicksChart.data.datasets[0].data = [clicks[index]];
+                clicksChart.data.labels = [campaignNames[index]];
+            }
+            impressionsChart.update();
+            clicksChart.update();
+        });
+    </script>
+}
